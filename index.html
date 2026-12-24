@@ -77,26 +77,30 @@ nav .links a:hover{background:rgba(20,20,19,.06);color:var(--ink)}
 .hero{position:relative;height:100svh;min-height:640px;overflow:hidden;background:#0C0E0A;color:var(--dark-tx)}
 .sky-fallback{position:absolute;inset:0;background:radial-gradient(58% 46% at 56% 38%,#7FA8C9 0%,#4E7396 44%,#243020 76%,#0C0E0A 100%)}
 .sky-bg{position:absolute;inset:0}
-.sky-bg img{width:100%;height:100%;object-fit:cover;will-change:transform}
-.sky-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
-.sky-bg video.live{opacity:1}
+.sky-bg picture{display:contents}
+.sky-bg img{width:100%;height:100%;object-fit:cover}
+.sky-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.sky-bg video.live{opacity:1;transition:none} /* 淡出到静帧，出画时与静帧同帧、直接切 */
 .sky-vig{position:absolute;inset:0;z-index:2;pointer-events:none;
   background:linear-gradient(to top,rgba(8,9,7,.74) 0%,rgba(8,9,7,.26) 30%,transparent 54%),
              linear-gradient(to bottom,rgba(8,9,7,.52) 0%,transparent 22%),
              radial-gradient(125% 95% at 50% 42%,transparent 48%,rgba(8,9,7,.46) 100%)}
-/* 载具贴片层（长在画里，同风格锚出图） */
-.veh{position:absolute;z-index:3;left:0;top:0;pointer-events:none;will-change:transform;opacity:0}
-.veh img{width:100%;height:auto;display:block}
-/* 左侧 Day 列表（cinema 式：编号 + 场景，点击切视频） */
+/* 雾、晚霞和伦敦亮灯的大楼是亮底，浅色字压不住：加深左侧（手机加深顶部），深浅按场景调 */
+.sky-vig::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .6s ease;
+  background:linear-gradient(98deg,rgba(8,9,7,.8) 0%,rgba(8,9,7,.62) 16%,rgba(8,9,7,.22) 34%,transparent 50%)}
+.hero[data-scene="0"] .sky-vig::before{opacity:1}
+.hero[data-scene="1"] .sky-vig::before{opacity:.8}
+.hero[data-scene="2"] .sky-vig::before{opacity:.85}
+/* 左侧目的地列表（地名 + 场景，点击跳到影片对应段落） */
 .days{position:absolute;z-index:5;left:clamp(22px,3.6vw,52px);top:clamp(96px,13vh,150px);display:flex;flex-direction:column;gap:6px}
 .dchip{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:transparent;border:none;cursor:pointer;
-  padding:12px 18px 12px 16px;border-left:2px solid rgba(240,238,230,.22);color:rgba(240,238,230,.5);
+  padding:12px 18px 12px 16px;border-left:2px solid rgba(240,238,230,.22);color:rgba(240,238,230,.84);
   transition:color .35s,border-color .35s;text-shadow:0 1px 12px rgba(8,9,7,.7)}
 .dchip .n{font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
 .dchip i{font-style:normal;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
-.dchip:hover{color:rgba(240,238,230,.85)}
+.dchip:hover{color:rgba(240,238,230,.95)}
 .dchip.on{color:var(--dark-tx);border-left-color:#E8A075}
-.dchip.on .n{color:#E8A075}
+.dchip.on .n{color:#FBD3B8}
 /* 左下主文案 */
 .sky-body{position:absolute;z-index:4;left:clamp(22px,3.6vw,52px);bottom:clamp(30px,5vh,54px);max-width:780px}
 .sky-body h1 .hl{display:block;font-size:clamp(48px,6.4vw,96px);line-height:1.06;letter-spacing:-.045em;
@@ -127,8 +131,13 @@ nav:not(.scrolled) .lang-btn:hover{border-color:#fff;color:#fff}
   .sky-body{max-width:none;right:clamp(22px,3.6vw,52px)}
   .sky-body h1 .hl{font-size:clamp(38px,10.5vw,52px)}
   .days{top:80px;bottom:auto;transform:none;flex-direction:row;gap:4px;right:clamp(22px,3.6vw,52px);left:clamp(22px,3.6vw,52px)} /* 贴顶横排，避开双语言标题区（EN 大写标题更高，曾与中置横排相撞） */
-  .dchip{padding:8px 12px 8px 10px}
+  .dchip{flex:1 1 0;min-width:0;padding:8px 4px 8px 9px}
+  .dchip .n{font-size:10px;letter-spacing:.03em;white-space:nowrap}
   .dchip i{font-size:12.5px}
+  .sky-vig::before{background:linear-gradient(to bottom,rgba(8,9,7,.74) 0%,rgba(8,9,7,.62) 24%,transparent 44%),
+             linear-gradient(to top,rgba(8,9,7,.3) 0%,rgba(8,9,7,.34) 40%,transparent 62%)}
+  .hero[data-scene="1"] .sky-vig::before{opacity:.4}
+  .hero[data-scene="2"] .sky-vig::before{opacity:.75}
 }
 
 /* ═══ 通用 ═══ */
@@ -353,19 +362,18 @@ footer .cat:hover img{transform:rotate(-10deg) scale(1.12)}
   </div>
 </nav>
 
-<header class="hero" id="heroS">
+<header class="hero" id="heroS" data-scene="0">
   <div class="sky-fallback"></div>
-  <div class="sky-bg"><img id="bgA" src="assets/mini-harbor.jpg" alt="" onerror="this.style.display='none'"><img id="bgB" alt="" style="position:absolute;inset:0;opacity:0">
-    <video id="vidA" muted playsinline webkit-playsinline x5-playsinline preload="auto" aria-hidden="true"></video>
-    <video id="vidB" muted playsinline webkit-playsinline x5-playsinline preload="auto" aria-hidden="true"></video>
+  <div class="sky-bg">
+    <picture><source id="stillP" media="(max-aspect-ratio:3/4)" srcset="assets/film/golden-gate-portrait.jpg"><img id="still" src="assets/film/golden-gate-landscape.jpg" alt=""></picture>
+    <video id="film" muted loop playsinline webkit-playsinline x5-playsinline preload="auto" aria-hidden="true"></video>
   </div>
-  <div class="veh" id="veh" aria-hidden="true"><img id="vehImg" src="assets/msprite-ferry.png" alt="" onerror="this.parentElement.style.display='none'"></div>
   <div class="sky-vig"></div>
 
   <div class="days gs-hero" id="days">
-    <button class="dchip on" data-sc="0"><span class="n">Day One</span><i><span class="zh">海峡出海</span><span class="en">Out on the channel</span></i></button>
-    <button class="dchip" data-sc="2"><span class="n">Day Two</span><i><span class="zh">威尼斯水巷</span><span class="en">The venice canals</span></i></button>
-    <button class="dchip" data-sc="1"><span class="n">Day Three</span><i><span class="zh">沙漠公路</span><span class="en">The desert road</span></i></button>
+    <button class="dchip on"><span class="n">San Francisco</span><i><span class="zh">雾中的金门大桥</span><span class="en">Golden Gate in&nbsp;fog</span></i></button>
+    <button class="dchip"><span class="n">London</span><i><span class="zh">雨夜的双层巴士</span><span class="en">Double-decker in the rain</span></i></button>
+    <button class="dchip"><span class="n">Mt. Fuji</span><i><span class="zh">夕阳下的新干线</span><span class="en">Bullet train at sunset</span></i></button>
   </div>
 
   <div class="sky-body">
@@ -691,6 +699,77 @@ wlF.addEventListener('submit',async e=>{
 const nav=document.getElementById('nav');
 addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>32),{passive:true});
 
+/* ── Hero 影片：24 秒无缝循环（金门大桥 → 伦敦 → 富士山 → 穿隧道回到桥上）。
+   静帧垫底：影片出画前、播放失败、系统开了「减弱动态效果」时都显示静帧。
+   静帧与跳转落点是同一帧，点目的地时先淡到静帧、跳好再淡回，看不出接缝。
+   竖屏用单独取景的 9:16 版；优先 HEVC，不支持或解码失败退回 H.264。 ── */
+(()=>{
+  const DIR='assets/film/';
+  const SCENES=[{img:'golden-gate',at:0},{img:'london',at:9},{img:'fuji',at:16}];
+  const sceneAt=t=>t<5.8||t>=22.5?0:t<13.4?1:2;   /* 换场点：巴士盖满画面 / 隧道全黑 */
+  const hero=document.getElementById('heroS'),film=document.getElementById('film'),still=document.getElementById('still'),stillP=document.getElementById('stillP');
+  const chips=[...document.querySelectorAll('.dchip')];
+  const portrait=matchMedia('(max-aspect-ratio:3/4)');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let codec=film.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"')?'hevc':'h264';
+  let cur=0,started=false,dead=reduce,visible=true,jump=0,jumping=false;
+
+  function mark(i){if(i===cur)return;chips[cur].classList.remove('on');chips[i].classList.add('on');cur=i;hero.dataset.scene=i}
+  function setStill(i){
+    stillP.srcset=DIR+SCENES[i].img+'-portrait.jpg';still.src=DIR+SCENES[i].img+'-landscape.jpg';
+    return still.decode().catch(()=>{});
+  }
+  function play(){return visible&&!dead?film.play():Promise.resolve()}
+  function load(at){
+    film.classList.remove('live');
+    film.src=DIR+'film-'+(portrait.matches?'portrait':'landscape')+'-'+codec+'.mp4';
+    if(at)film.addEventListener('loadedmetadata',()=>{film.currentTime=at},{once:true});
+    return play();
+  }
+  async function go(i){
+    mark(i);const id=++jump;jumping=true;
+    if(!started||dead){jumping=false;setStill(i);if(!dead)film.currentTime=SCENES[i].at;return}
+    await setStill(i);if(id!==jump)return;
+    film.classList.remove('live');
+    await new Promise(r=>setTimeout(r,450));if(id!==jump)return;
+    film.addEventListener('seeked',()=>{if(id!==jump)return;jumping=false;film.classList.add('live');play().catch(()=>{})},{once:true});
+    film.currentTime=SCENES[i].at;
+  }
+  chips.forEach((c,i)=>c.addEventListener('click',()=>go(i)));
+  if(reduce)return;
+
+  film.addEventListener('playing',()=>{
+    if(!jumping)film.classList.add('live');
+    if(started)return;started=true;
+    SCENES.forEach(s=>{new Image().src=DIR+s.img+(portrait.matches?'-portrait':'-landscape')+'.jpg'});
+  });
+  film.addEventListener('timeupdate',()=>{if(!jumping&&!film.seeking)mark(sceneAt(film.currentTime))});
+  film.addEventListener('error',()=>{
+    if(codec==='hevc'){codec='h264';load(film.currentTime).catch(()=>{});return}
+    dead=true;film.classList.remove('live');setStill(cur);
+  });
+  portrait.addEventListener('change',()=>{const t=film.currentTime;setStill(cur);load(t).catch(()=>{})});
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;visible?play().catch(()=>{}):film.pause()},{threshold:.15})
+    .observe(hero);
+
+  /* autoplay 被拒 ≠ 失败：微信内嵌浏览器要在 bridge 回调或首次触摸里才放行 play()。
+     bridge 可能在本脚本运行前就已 ready，所以不能只等 WeixinJSBridgeReady 事件。 */
+  const wake=()=>{if(!started)play().catch(()=>{})};
+  function wakeThroughWeixin(){
+    const bridge=window.WeixinJSBridge;
+    if(bridge&&typeof bridge.invoke==='function'){
+      try{bridge.invoke('getNetworkType',{},wake);return}catch(_){/* fall through */}
+    }
+    wake();
+  }
+  load(0).catch(()=>{
+    if(window.WeixinJSBridge)wakeThroughWeixin();
+    else document.addEventListener('WeixinJSBridgeReady',wakeThroughWeixin,{once:true});
+    ['touchstart','click','scroll'].forEach(ev=>addEventListener(ev,wake,{once:true,passive:true}));
+    setTimeout(wake,1500);
+  });
+})();
+
 if(window.gsap){
 gsap.registerPlugin(ScrollTrigger,SplitText);
 gsap.defaults({ease:"power2.out",duration:0.7});
@@ -702,144 +781,6 @@ mm.add({desktop:"(min-width: 881px)",mobile:"(max-width: 880px)",reduce:"(prefer
   const {desktop,reduce}=ctx.conditions;
   if(reduce){gsap.set('.gs-reveal,.gs-hero',{opacity:1,y:0});return}
 
-  /* Crossing：画中载具穿行（图片坐标 + cover 换算，任何视口贴通道） */
-  const IW=1920,IH=1080;
-  const SCENES=[
-    {bg:'assets/mini-harbor.jpg',sp:'assets/msprite-ferry.png',iy:715,iw:500,sr:189/800,dur:38,bob:4,bobT:3.0,rot:0.4},
-    {bg:'assets/mini-desert.jpg',sp:'assets/msprite-jeep.png',iy:585,iw:290,sr:182/500,dur:22,bob:1.6,bobT:0.34,rot:0.5},
-    {bg:'assets/mini-venice.jpg',sp:'assets/msprite-gondola.png',iy:720,iw:390,sr:126/450,dur:30,bob:2.4,bobT:2.4,rot:0.8}
-  ];
-  const veh=document.getElementById('veh'),vehImg=document.getElementById('vehImg');
-  const bgA=document.getElementById('bgA'),bgB=document.getElementById('bgB');
-  const chips=gsap.utils.toArray('.dchip').sort((a,b)=>+a.dataset.sc-+b.dataset.sc); /* 数组序=场景序（DOM 序=Day 展示序，两者解耦） */
-  let scur=0,run=null,bob=null,vActive=true;
-  function startRun(sc){
-    if(run)run.kill(); if(bob)bob.kill();
-    const H=innerHeight,W=innerWidth;
-    const cs=Math.max(W/IW,H/IH);               /* cover scale */
-    const vw=sc.iw*cs, vh=vw*sc.sr;
-    const yc=sc.iy*cs-(IH*cs-H)/2;              /* 通道中心的显示 y */
-    veh.style.width=vw+'px';
-    const yTop=yc-vh/2;
-    run=gsap.fromTo(veh,{x:-vw*1.25,y:yTop},{x:W+vw*0.25,y:yTop,duration:sc.dur,ease:"none",repeat:-1,repeatDelay:2.2,
-      onRepeat(){gsap.set(veh,{x:-vw*1.25})}});
-    gsap.set(veh,{opacity:1});
-    bob=gsap.to(veh,{y:yTop-sc.bob,rotation:sc.rot,duration:sc.bobT,ease:"sine.inOut",yoyo:true,repeat:-1});
-    if(!vActive){run.pause();bob.pause()}
-  }
-  function goScene(i){
-    if(i===scur)return;
-    const sc=SCENES[i];
-    chips[scur].classList.remove('on');chips[i].classList.add('on');
-    bgB.src=sc.bg;
-    gsap.to(veh,{opacity:0,duration:.5});
-    gsap.fromTo(bgB,{opacity:0},{opacity:1,duration:1.1,ease:"power2.inOut",
-      onComplete(){bgA.src=sc.bg;gsap.set(bgB,{opacity:0});
-        vehImg.src=sc.sp;veh.style.display='';startRun(sc)}});
-    scur=i;
-  }
-  /* ── Hero 视频闭环：tapnow 6 段首尾帧相接（沙漠→海港→威尼斯→沙漠）。
-     两个 <video> 轮换：active 播放、standby 预载下一段（只载当前+下一条）。
-     静帧+贴片层保留为兜底：视频 playing 前照常跑，失败/reduce 时永不切换。 ── */
-  const VDIR='assets/video/tapnow-loop/web-1440/'; /* 生产版 1440p H.264（4K 评审版在 web-4k/，720p 母片在上级目录） */
-  const LOOP=[
-    {src:'desert-video-v2.mp4',chip:1},
-    {src:'transition-desert-harbor-v2.mp4',chip:0},
-    {src:'harbor-video-v4.mp4',chip:0},
-    {src:'transition-harbor-venice-v2.mp4',chip:2},
-    {src:'venice-video-v4.mp4',chip:2},
-    {src:'transition-venice-desert-v2.mp4',chip:1}
-  ];
-  const ENTRY=[2,0,4];                       /* chip → 该场景主片在 LOOP 中的位置 */
-  const vA=document.getElementById('vidA'),vB=document.getElementById('vidB');
-  let vCur=vA,vNext=vB,vIdx=2,vPend=null,videoOk=false,videoDead=false; /* 起点=海港，与初始静帧/chip 一致 */
-  function setChipKick(i){
-    if(i===scur)return;
-    chips[scur].classList.remove('on');chips[i].classList.add('on');scur=i;
-  }
-  function vLoad(v,i){v.src=VDIR+LOOP[i].src;v.load()}
-  function vPlayIdx(i,fade){
-    vIdx=i;
-    const v=vNext,old=vCur;
-    try{v.currentTime=0}catch(e){}
-    v.play().then(()=>{
-      vCur=v;vNext=old;
-      v.style.zIndex=2;old.style.zIndex=1;
-      v.classList.add('live');
-      const release=()=>{old.classList.remove('live');old.pause();old.style.zIndex='';
-        vLoad(old,(vIdx+1)%LOOP.length)};
-      if(fade)gsap.fromTo(v,{opacity:0},{opacity:1,duration:.6,ease:"power2.inOut",
-        onComplete(){gsap.set(v,{clearProps:"opacity"});release()}});
-      else release();
-      setChipKick(LOOP[vIdx].chip);
-    }).catch(vFail);
-  }
-  function vAdvance(){                       /* 段尾帧=下段首帧，硬切无缝 */
-    if(videoDead||vPend)return;
-    vPlayIdx((vIdx+1)%LOOP.length,false);
-  }
-  function vGo(i){                           /* 点 chip 跳场景：帧不匹配，交叉淡入 */
-    const target=ENTRY[i];
-    setChipKick(i);
-    if(target===vIdx)return;
-    if(vPend)vNext.removeEventListener('canplay',vPend);
-    vLoad(vNext,target);
-    vPend=()=>{vPend=null;vPlayIdx(target,true)};
-    vNext.addEventListener('canplay',vPend,{once:true});
-  }
-  function vFail(){                          /* 任意时刻失败 → 回静帧+贴片 */
-    if(videoDead)return;
-    videoDead=true;vA.style.display=vB.style.display='none';
-    if(videoOk){videoOk=false;const sc=SCENES[scur];
-      bgA.src=sc.bg;vehImg.src=sc.sp;veh.style.display='';
-      gsap.to(veh,{opacity:1,duration:.5});startRun(sc)}
-  }
-  vA.addEventListener('playing',()=>{        /* 首次真正出画才接管，此前静帧照跑 */
-    if(videoOk||videoDead)return;
-    videoOk=true;vA.classList.add('live');
-    gsap.to(veh,{opacity:0,duration:.8});
-    if(run)run.pause();if(bob)bob.pause();
-  },{once:true});
-  [vA,vB].forEach(v=>{
-    v.addEventListener('ended',()=>{if(v===vCur&&videoOk)vAdvance()});
-    v.addEventListener('error',vFail);
-  });
-  vLoad(vA,vIdx);vLoad(vB,(vIdx+1)%LOOP.length);
-  /* autoplay 被拒 ≠ 死亡：微信内嵌浏览器需要在 bridge 回调或首次触摸中放行 play()。
-     bridge 可能在本脚本运行前就已 ready，所以不能只等 WeixinJSBridgeReady 事件。
-     被拒时静帧兜底继续跑，挂多个"唤醒点"重试；只有 <video> 真报 error 才判死（vFail）。 */
-  function vWake(){
-    if(videoOk||videoDead)return;
-    vA.play().catch(()=>{});
-  }
-  function vWakeThroughWeixinBridge(){
-    const bridge=window.WeixinJSBridge;
-    if(bridge&&typeof bridge.invoke==='function'){
-      try{bridge.invoke('getNetworkType',{},vWake);return}catch(_){/* fall through */}
-    }
-    vWake();
-  }
-  function vArmWeixinBridge(){
-    if(window.WeixinJSBridge){vWakeThroughWeixinBridge();return}
-    document.addEventListener('WeixinJSBridgeReady',vWakeThroughWeixinBridge,{once:true});
-  }
-  vA.play().catch(()=>{
-    vArmWeixinBridge();
-    ['touchstart','click','scroll'].forEach(ev=>addEventListener(ev,vWake,{once:true,passive:true}));
-    setTimeout(vWake,1500);
-  });
-
-  chips.forEach(c=>c.addEventListener('click',()=>{
-    const i=+c.dataset.sc;
-    (videoOk&&!videoDead)?vGo(i):goScene(i);
-  }));
-  vehImg.addEventListener('load',()=>{if(!videoOk)startRun(SCENES[scur])});
-  if(vehImg.complete&&vehImg.naturalWidth)startRun(SCENES[0]);
-  ScrollTrigger.create({trigger:'#heroS',start:"top 80%",end:"bottom 15%",
-    onToggle(s){vActive=s.isActive;
-      if(run){vActive?run.play():run.pause()} if(bob){vActive?bob.play():bob.pause()}
-      if(videoOk&&!videoDead){vActive?vCur.play().catch(()=>{}):vCur.pause()}}});
-  addEventListener('resize',()=>{if(!videoOk||videoDead)startRun(SCENES[scur])});
   /* 入场 */
   gsap.from('.gs-hero',{y:46,autoAlpha:0,duration:.95,stagger:.11,ease:"power3.out",delay:.15});
 
